@@ -15,7 +15,8 @@ runs straight through the GUI.
 
 ## Bastion — the login greeter
 
-The first graphical thing you see on a desktop boot is **Bastion**, the display
+The 1.6.2 live desktop signs in automatically. On manual-login builds, the
+first graphical screen is **Bastion**, the display
 manager and greeter. It draws the LoricaOS logo and a username/password prompt
 directly to the framebuffer — before any compositor exists yet — and
 authenticates you against the system credential store (`/etc/passwd` +
@@ -27,7 +28,7 @@ compositor as you. On a text-console boot it is never started at all.
 
 !!! tip "Logging in on the live ISO"
 
-    The live image ships a single account. At the Bastion prompt, log in with:
+    The live image ships a single account. If prompted by Bastion, log in with:
 
     - **Username:** `live`
     - **Password:** `live`
@@ -140,7 +141,5 @@ Applications grid.
 
 !!! tip "Adding more apps"
 
-    These are just the apps that ship on the desktop image — the desktop is not a
-    fixed set. Every app is a signed `.hpkg` package, so you can install more with
-    the **herald** package manager (`herald install <name>`). See
+    Additional apps depend on a working, compatible signed feed. See
     [Packages](packages.md) for how packaging and installation work.

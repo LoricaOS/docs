@@ -1,6 +1,13 @@
 # Packages (herald)
 
-LoricaOS distributes software as signed **`.hpkg`** packages, installed by **herald**, the system package manager. The desktop image is itself assembled from herald packages, and more are installable on demand from a **Chancery**-signed repository.
+LoricaOS distributes software as signed **`.hpkg`** packages, installed by **herald**, the system package manager. The desktop image is itself assembled from herald packages. A compatible, signed catalog is required for additional downloads.
+
+!!! warning "Public catalog not verified"
+
+    The configured endpoint returned HTTP 530 in the last release review.
+    These examples describe the protocol, not an available upgrade path.
+    Keep the original trust anchor and don't import a database or pending
+    transaction from 1.6.2 into a development build.
 
 Like everything else in LoricaOS, herald assumes no ambient authority. It does not hold the network capability; it cannot mutate the system app tree on its own; and it trusts nothing it has not cryptographically verified. The transport is explicitly *outside* the trusted computing base — every artifact is checked against an offline signing key after it is fetched, so plain HTTP and a MITM'd HTTPS are equally safe.
 
@@ -109,12 +116,7 @@ https://herald.byexec.com stable main
 
 For each source, herald fetches `<base-url>/dists/<suite>/Release` (and `.sig`) and `<base-url>/dists/<suite>/<component>/binary-<arch>/Packages`, caching the verified lists under `/var/lib/herald/lists/`.
 
-!!! note "Repository host is moving"
-
-    The repository is currently served at **`herald.byexec.com`** — a temporary
-    host. It is moving to **`herald.loricaos.org`**; the `sources.list` entry
-    will change accordingly. The trust model is unaffected: the host name is not
-    trusted, only the signing key is.
+Use the source shipped with your release. An index from a source repository is not a replacement for the live feed.
 
 ## Capabilities for installed apps
 

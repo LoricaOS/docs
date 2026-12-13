@@ -1,210 +1,78 @@
-# Getting Started
+# Try LoricaOS 1.6.2 in a VM
 
-This page takes you from nothing to a booted LoricaOS system — download an
-image, run it in a virtual machine, log in, and (optionally) install it to a
-disk.
+Use the [published 1.6.2 release](https://github.com/LoricaOS/LoricaOS/releases/tag/v1.6.2)
+for this walkthrough. The 1.7.0 source tree and v2 development screenshots
+are **not** what you will download. Use an offline VM, not real disks,
+secrets or important files. This is experimental software.
 
-LoricaOS is a capability-secure operating system built on the
-[Aegis](https://github.com/LoricaOS/Aegis) kernel. The kernel grants no ambient
-authority: every program reaches the system only through capabilities it has
-been explicitly granted. One visible consequence shows up the moment you install
-— there is **no separate `root` account**. The first (and only) user you create
-*is* uid 0.
+For a quick look, [try the 1.6.2 desktop in your browser](https://loricaos.org/try/).
+Allow about 49 MB for the emulator, firmware and ISO. The guest is offline;
+stopping it discards your session. The steps below use a local QEMU window.
 
-## 1. Download an image
+## Download and check one image
 
-LoricaOS ships two ISO profiles. Both are live, bootable images that can also
-install themselves to disk.
+On a Linux desktop with a graphical QEMU x86-64 build, `curl` and GNU coreutils,
+open a terminal in an empty directory. For the text console, set `profile=server`
+instead. Both profiles run under software emulation; KVM is not required.
 
-| Profile | File | What you get |
-| --- | --- | --- |
-| **Desktop** | `loricaos-desktop.iso` | Graphical session — the Lumen compositor, Glyph toolkit, Citadel shell, and the Bastion display manager (greeter). |
-| **Server** | `loricaos-server.iso` | Text console only. Zero graphical stack. |
-
-Grab the latest of either from GitHub Releases:
-
-> **<https://github.com/LoricaOS/LoricaOS/releases>**
-
-Pick `loricaos-desktop.iso` if you want the graphical experience, or
-`loricaos-server.iso` for a headless / text-console system.
-
-## 2. Boot it in QEMU
-
-The quickest way to try LoricaOS is in QEMU. The images expect a standard PC
-machine, a CD-ROM boot, and at least 2 GB of RAM.
-
-### Desktop (graphical)
-
-For the desktop ISO, give QEMU a display and a VGA adapter:
-
-```bash
-qemu-system-x86_64 \
-    -machine pc \
-    -cdrom loricaos-desktop.iso \
-    -boot order=d \
-    -m 2048M \
-    -vga std \
-    -display gtk \
-    -no-reboot
+```sh
+set -eu
+profile=desktop
+base=https://github.com/LoricaOS/LoricaOS/releases/download/v1.6.2
+iso=loricaos-$profile-1.6.2.iso
+curl -fLO "$base/$iso"
+curl -fLO "$base/SHA256SUMS-1.6.2.txt"
+sha256sum -c --ignore-missing SHA256SUMS-1.6.2.txt
 ```
 
-LoricaOS boots through the Aegis kernel, mounts the root filesystem, execs init
-(`/bin/vigil`), and brings up the display stack to the **Bastion greeter** — the
-graphical login screen. (Swap `-display gtk` for `-display sdl` or `-display
-cocoa` to match what your QEMU build supports.)
+Require the **selected filename** followed by `OK` before continuing. The
+checksum list also covers the other ISO and a separate microVM archive.
+On macOS, run `shasum -a 256 "$iso"` and compare all 64 characters with
+the corresponding line in the list. A checksum catches a bad download;
+it is not an independent signature from the publisher.
 
-### Server / headless (text console)
+| Profile | Filename | Bytes |
+| --- | --- | ---: |
+| Desktop | `loricaos-desktop-1.6.2.iso` | 45,707,264 |
+| Server | `loricaos-server-1.6.2.iso` | 30,961,664 |
 
-For the server ISO — or to watch the boot on the serial console — drop the
-display and route the console to your terminal. This mirrors how the project's
-own boot test (`tools/ostest.sh`) drives the image:
+## Boot without a disk
 
-```bash
-qemu-system-x86_64 \
-    -machine pc \
-    -cdrom loricaos-server.iso \
-    -boot order=d \
-    -m 2048M \
-    -display none \
-    -vga std \
-    -nodefaults \
-    -serial stdio \
-    -no-reboot
+In the same terminal, run:
+
+```sh
+qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 1536M \
+  -vga std -nic none -no-reboot -boot order=d -cdrom "$iso" \
+  -object rng-random,id=rng0,filename=/dev/urandom \
+  -device virtio-rng-pci,rng=rng0
 ```
 
-The server profile boots to a text login prompt instead of the graphical
-greeter.
+Use the **QEMU window** for both profiles. If it cannot open a display,
+use a QEMU build with a local display backend. Click inside the window
+before typing. The command attaches no writable disk or network adapter.
 
-!!! note "It's a real OS, not an emulator target only"
-    These same images boot on bare metal. QEMU is just the fastest way to look
-    around first. To run on real hardware, write the ISO to a USB stick (see
-    [below](#write-to-usb-bare-metal)).
+- **Desktop:** the published ISO signs in `live` automatically. Look for
+  **About LoricaOS** showing **1.6.2**. Press `Ctrl+Alt+T` for the dropdown
+  terminal. Use the dock for apps; the v2 Overview shortcut is not part of
+  this walkthrough.
+- **Server:** at `login:` enter `live`, then `live` at `password:`.
+  Nothing is echoed while you type the password.
 
-## 3. Log in as the live user
+![Published 1.6.2 desktop in QEMU, with About LoricaOS above the dock](v2-release-1.6.2.png)
 
-The live ISO comes with one preconfigured account:
+Type `pwd` and press Enter. Expect `/home/live`. On the console,
+`cat /etc/lorica-version` should print `1.6.2`. You don't need administrator
+approval for either check. Close the VM to discard changes. Boot the same
+command again for a fresh session.
 
-| Username | Password | uid |
-| --- | --- | --- |
-| `live` | `live` | **0** |
+## Limits and upgrades
 
-The live system's **admin password** — the credential that unlocks capability
-elevation (the installer, Settings' privileged panes, `aegisctl`) — is:
-
-```
-administrator
-```
-
-There is no `root` login to fall back to — **the `live` user *is* uid 0**. That
-is not a shortcut for the live image; it is how LoricaOS works. Authority comes
-from capabilities, not from a magic account name.
-
-- On the **desktop** ISO, sign in at the Bastion greeter as `live` / `live`.
-- On the **server** ISO, enter `live` / `live` at the console login.
-
-You now have a fully running, in-memory LoricaOS session. Nothing has touched
-your disk yet.
-
-## 4. Install to a disk
-
-When you're ready to install LoricaOS permanently, run the installer from the
-live session. There are two front-ends over the same install logic — pick the
-one matching your profile:
-
-- **Desktop:** launch **Install LoricaOS** from the session (a five-screen
-  graphical wizard: Welcome → Disk → User → Confirm → Progress).
-- **Server / text:** run the text installer:
-
-  ```bash
-  installer
-  ```
-
-Both flows are the same underneath. Here's what to expect.
-
-### Admin authorization first
-
-Writing raw disks requires the `DISK_ADMIN` capability, which the kernel grants
-only to an **admin-elevated** session. So the installer asks for an **admin
-password up front** — this is the admin credential of the *live system* you're
-installing from. Without it, disk enumeration comes back empty and nothing is
-written.
-
-On the live ISO, the admin password is `administrator`.
-
-### One user, created at uid 0
-
-The defining step: the installer asks for exactly **one username and one
-password**, and creates **that** user at **uid 0**.
-
-- No separate `root` account is created.
-- No `1000+` "regular user" convention — your account is the first user, and the
-  first user is uid 0.
-- **Admin password, your choice of mode.** Both installers then ask for an
-  admin password — the credential that authorizes elevated actions later (the
-  sudo-style flow). Leave it **blank** and your account password doubles as
-  the admin credential; type one and your system has a **separate** admin
-  password from day one.
-
-The text installer states this plainly while collecting your account:
-
-> This user is uid 0 — the first user. LoricaOS has no separate root;
-> admin actions are authorized by the admin password (sudo-style).
-
-### Changing the admin password later
-
-On any installed (or live) system, rotate the admin credential with:
-
-```bash
-adminpw
-```
-
-It asks for the **current** admin password (verified by the same trusted
-authenticator that performs elevation), then for the new one twice. Your
-account/login password is unaffected — `adminpw` changes only the elevation
-credential.
-
-### Pick a disk and confirm
-
-The installer lists eligible target disks (raw disks; ramdisks and partitions
-are filtered out) and flags any that already contain a LoricaOS install.
-
-!!! danger "The target disk is erased"
-    Installing writes a fresh GPT and wipes the selected disk. **All existing
-    data on it is destroyed.** Credentials are collected *before* the destructive
-    write, so cancelling at any earlier point is safe and leaves the disk
-    untouched.
-
-Once you confirm, the installer writes the partition table, copies the root
-filesystem, installs the bootloader, and writes your account into
-`/etc/passwd`. When it finishes, remove the ISO and reboot — LoricaOS now starts
-from disk, and you log in with the account you just created.
-
-## Write to USB (bare metal) {#write-to-usb-bare-metal}
-
-To boot LoricaOS on a physical machine, write the ISO to a USB stick. On Linux
-or macOS:
-
-```bash
-# Replace /dev/sdX (Linux) or /dev/diskN (macOS) with your USB device.
-# Double-check the device — this overwrites it entirely.
-sudo dd if=loricaos-desktop.iso of=/dev/sdX bs=4M status=progress conv=fsync
-```
-
-Boot the target machine from that USB device, and you land in the same live
-session as in QEMU — log in as `live` / `live`, then run the installer to put
-LoricaOS on the machine's internal disk.
-
-## Next steps
-
-- Explore the capability model — why there's no root and how `/etc/aegis/caps.d`
-  governs what each program may do.
-- On the desktop, poke around the Lumen desktop and the Citadel shell.
-- On the server, you have a text console with the LoricaOS coreutils and net
-  tooling.
-
-!!! warning "Maturity: this is a v1 system"
-    LoricaOS is young and built from scratch. The security model is real and
-    deliberate, but the implementation has not been through years of hardening —
-    it may contain real vulnerabilities and rough edges. Run it in a VM or on
-    hardware you don't mind reinstalling. **Do not put data you can't afford to
-    lose on a LoricaOS install, and don't rely on it to protect anything yet.**
+- This checks two x86-64 live ISOs. Neither this test nor an Aegis driver
+  demonstrates physical PC, Wi-Fi, ARM64, Raspberry Pi or cloud support.
+- The package feed could not be verified during release review. No downloads
+  inside the guest are needed. Don't change trust keys to work around a failed
+  sync. Desktop File menu actions can fail on this release.
+- Don't use the new Setup or recovery instructions on 1.6.2. No in-place
+  upgrade to a v2 preview is qualified. Back up personal files independently;
+  never import an older Herald database, owner lists or pending transaction
+  into a new installation.

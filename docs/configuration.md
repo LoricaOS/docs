@@ -115,7 +115,7 @@ PicoCalc drivers (GRAM char-cell LCD, I²C keyboard, SPI-SD + FAT, CYW43 Wi-Fi)
 on the bring-up list. It resolves cleanly through `kconf` today; it builds once
 `arch/armv8m` + the no-MMU backend land.
 
-## MicroVMs — boot in Firecracker {: #microvms-boot-in-firecracker }
+## MicroVMs — kernel configuration {: #microvms-boot-in-firecracker }
 
 If the MMU axis reaches *down* to the MCU, the microVM axis reaches *up* to the
 cloud. A microVM (Firecracker, cloud-hypervisor, QEMU `-machine microvm`) is a
@@ -160,20 +160,10 @@ timer** instead of the (absent) 8254 PIT IRQ — so `nanosleep` and every timeou
 still work with no I/O APIC. PCI `depends on ACPI` (x86 PCIe config space comes
 from the MCFG table), so this drops the bus too.
 
-The result is a ~233 KB-`.text` kernel that boots a real capability-secured
-userland the way Firecracker boots one — raw ELF in, virtio-mmio out, nothing
-legacy in between:
-
-```sh
-make microvm_defconfig && make
-qemu-system-x86_64 -machine microvm -global virtio-mmio.force-legacy=false \
-    -kernel build/aegis.elf -append "boot=text" \
-    -drive id=root,file=rootfs.img,format=raw,if=none \
-    -device virtio-blk-device,drive=root -nographic
-```
-
-cloud-hypervisor is covered by the same PVH boot with ACPI + PCI + virtio-pci
-left on (it uses a PCI bus), so a single tree serves the whole microVM matrix.
+These are kernel build options, not an OS support matrix. The LoricaOS
+development bundle was tested with QEMU `microvm`, not Firecracker or
+cloud-hypervisor. Use the instructions shipped with your exact bundle,
+including a VirtIO entropy device. A desktop ISO is not a PVH image.
 
 ## Pluggable disk filesystem — `ext2` is now optional
 

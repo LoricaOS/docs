@@ -1,44 +1,40 @@
-# LoricaOS
+# LoricaOS Docs
 
-A from-scratch, capability-secure, POSIX-compatible operating system for **x86-64 and arm64**, built on the **Aegis** kernel.
+<div class="start" markdown>
 
-LoricaOS is not a Linux distribution and shares no code with one. The kernel, the userland, the desktop, and the package manager were all written from zero around a single idea: **no ambient authority**.
+**LoricaOS 1.6.2 · x86-64**
 
-## The security thesis
+## Start with a live session.
 
-No process — including `uid 0` — holds power it was not explicitly granted. There is no "root." `uid 0` is just the first uid handed out; it carries no special privilege of its own.
+Run the desktop in your browser or boot the desktop or server ISO
+in an offline virtual machine. No disk installation required.
 
-Authority comes only from **unforgeable capability tokens**, validated at the syscall boundary against each process's capability table. A program that was never granted a capability cannot use it, no matter who runs it or what uid it has. When the kernel is unsure, it fails closed.
+[Boot in browser](https://loricaos.org/try/){ .md-button .md-button--primary }
+[Use QEMU](getting-started.md){ .md-button }
 
-The capability model carries all the way up the stack: a userland program touches the system only through the tokens declared for it in `/etc/aegis/caps.d/<exec>`. A pure GUI client gets `service` and nothing else; `NET_SOCKET`, `admin`, `SETUID`, and friends are granted one at a time, only where genuinely needed.
+</div>
 
-## What's here
+!!! warning "Experimental software"
+    Use a disposable VM. Keep the guest off untrusted networks and don't
+    enter secrets or store important files. The kernel and drivers are
+    still under development. The v2 preview is not the public release.
 
-- **A from-scratch kernel — Aegis.** Clean-slate, for **x86-64 and arm64**: its own boot path, SMP, paging, scheduler, a pluggable VFS (ext2 or FAT32 on disk, ramfs, procfs, memfd), networking (IP/TCP/UDP, sockets), and drivers (NVMe, xHCI, PS/2, framebuffer, HDA). Written **entirely in C**. On arm64 it runs on QEMU virt and boots **natively on the Raspberry Pi 5**. Aegis ships as a versioned `aegis.elf` artifact and keeps its own name and version.
-- **A real desktop.** The Lumen compositor with the Glyph toolkit, the Citadel shell, and the Bastion display manager — plus apps, each living in its own repo and shipped as a signed package.
-- **A signed package manager — herald.** Components are distributed as `.hpkg` packages; the desktop image is assembled from them, and more are installable on demand.
-- **Two profiles, two architectures.** A graphical desktop ISO and a zero-graphical text-console server ISO, both live and bootable on x86-64 — and an arm64 build that runs on QEMU virt and boots natively on the Raspberry Pi 5.
+## Find your way around
 
-!!! warning "Maturity: this is a v1, not a fortress"
+- [Getting started](getting-started.md) — download, verify and boot a live ISO.
+- [Desktop](desktop.md) — explore Lumen, the dock, the terminal and native apps.
+- [Packages](packages.md) — understand the Herald package format and signed indexes.
+- [Security model](security-model.md) — learn why user ID 0 grants no special authority.
 
-    This is the first public release of LoricaOS. The security *model* is the
-    point of the project, and it is enforced — but enforcing a good model is not
-    the same as being production-hardened.
+## Work on LoricaOS
 
-    **The C kernel almost certainly contains real, exploitable vulnerabilities.**
-    Memory-safety bugs, missed edge cases at the syscall boundary, and driver
-    flaws are all plausible. Do not run anything you cannot afford to lose, do not
-    expose it to untrusted networks, and do not trust it with secrets. This
-    honesty is part of the project: we would rather tell you where the edges are
-    than pretend they aren't there.
+The OS and its kernel, Aegis, have separate versions. Some of this manual
+describes work in progress. A driver or build target doesn't establish
+support for a device on the published OS.
 
-## Start here
+- [Architecture](architecture.md) — how the repositories fit together.
+- [Build from source](building.md) — the image factory and its inputs.
+- [Aegis kernel](kernel.md) and [configuration](configuration.md) — boot, drivers and build options.
+- [Reference](reference.md) — system calls, capabilities and configuration files.
 
-- [Getting Started](getting-started.md) — boot the live ISO and find your way around.
-- [Security Model](security-model.md) — capabilities, the no-ambient-authority rule, and why there is no root.
-- [Architecture](architecture.md) — how the kernel, userland, and desktop fit together.
-- [Desktop](desktop.md) — Lumen, Glyph, Citadel, and Bastion.
-- [Packages](packages.md) — herald and the `.hpkg` format.
-- [Building](building.md) — build the ISOs from source.
-- [Kernel](kernel.md) — Aegis internals and the syscall surface.
-- [Reference](reference.md) — syscalls, capability tokens, and config paths.
+[Community downloads](https://loricaos.org/#download) · [Source code](https://github.com/LoricaOS)

@@ -13,7 +13,7 @@ Aegis kept its own name through the LoricaOS rebrand on purpose. It is **just th
 ## What Aegis is
 
 - **Clean-slate.** No code shared with Linux, BSD, or any other kernel. The boot path, the SMP bring-up, the paging code, the VFS, the TCP/IP stack, and the drivers were all written from scratch.
-- **Two architectures.** Aegis targets **x86-64** and **arm64/aarch64** from one source tree. The arm64 port runs on QEMU virt (UEFI/Limine) and boots **natively on the Raspberry Pi 5** (BCM2712) — NVMe, RP1 Gigabit Ethernet, USB HID, the VideoCore framebuffer, SoC thermal/fan control, and 4-core SMP all work on real hardware.
+- **Two architectures.** Aegis targets **x86-64** and **arm64/aarch64** from one source tree. For the OS download and tested VM profiles see [Getting Started](getting-started.md). A Raspberry Pi 5 build target is not a board qualification.
 - **Capability-based.** There is no ambient authority. Authority comes only from unforgeable capability tokens validated at the syscall boundary; `uid 0` is not special (see [The Security Model](security-model.md)).
 - **POSIX-compatible.** The syscall surface is POSIX-ish — processes, fork/exec, signals, file descriptors, pipes, sockets, `futex`, `epoll` — enough that ordinary Unix userland ports run on it.
 - **Freestanding C.** The kernel is freestanding C end to end (`-ffreestanding -nostdlib`, no SSE, kernel code model). The capability subsystem (`kernel/cap`) was originally a `no_std` Rust static library; it was migrated to C so the kernel builds with a C cross-compiler alone — a prerequisite for LoricaOS self-hosting.

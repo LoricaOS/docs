@@ -31,7 +31,7 @@ From the metal up:
 
 ### Aegis — the kernel
 
-Aegis is a standalone, clean-slate kernel and nothing else, targeting **x86-64 and arm64** — the arm64 port runs on QEMU virt and boots natively on the Raspberry Pi 5. It **embeds no userland**: at boot it mounts the root filesystem the bootloader provides and execs `/bin/vigil` as init, panicking "no init found" if there is none — exactly like Linux. Its surface is a small, deliberate one: a capability-checked syscall boundary, an SMP scheduler, paging and a physical/virtual memory manager, a pluggable VFS (ext2 or FAT32 on disk, ramfs, procfs, memfd), an IP/TCP/UDP network stack with sockets, and drivers (NVMe, xHCI, PS/2, framebuffer, HDA). It is written **entirely in C**.
+Aegis is a standalone, clean-slate kernel and nothing else, targeting **x86-64 and arm64**. It **embeds no userland**: at boot it mounts the root filesystem the bootloader provides and execs `/bin/vigil` as init, panicking "no init found" if there is none — exactly like Linux. Its surface is a small, deliberate one: a capability-checked syscall boundary, an SMP scheduler, paging and a physical/virtual memory manager, a pluggable VFS (ext2 or FAT32 on disk, ramfs, procfs, memfd), an IP/TCP/UDP network stack with sockets, and drivers (NVMe, xHCI, PS/2, framebuffer, HDA). It is written **entirely in C**.
 
 Crucially, Aegis is **independently adoptable**. It publishes a versioned `aegis.elf` that *an* OS consumes — LoricaOS is the reference OS, but it is not a privileged one. Another operating system could build its own userland on Aegis the same way LoricaOS does: fetch the artifact, provide a rootfs with an init at `/bin/vigil`, and boot. The kernel knows nothing about Lumen, herald, or the desktop.
 
@@ -61,7 +61,7 @@ Each desktop application lives in its **own `LoricaOS/lumen-*` repository** and 
 
 ### herald + Chancery
 
-**herald** is the package manager and **Chancery** is the signed repository it pulls from. Packages are `.hpkg` files — manifest-first, uncompressed POSIX `ustar` archives — carrying a detached ECDSA-P256/SHA-256 signature. Every component above (except the in-tree installer and the kernel) is delivered as a herald package. The desktop image is *assembled from* these packages with the herald installed-package database pre-seeded, and additional packages are installable on demand from Chancery once a system is running.
+**herald** is the package manager and **Chancery** is the signed repository it pulls from. Packages are `.hpkg` files — manifest-first, uncompressed POSIX `ustar` archives — carrying a detached ECDSA-P256/SHA-256 signature. Every component above (except the in-tree installer and the kernel) is delivered as a herald package. The desktop image is *assembled from* these packages with the herald installed-package database pre-seeded. Additional installs require a reachable signed catalog compatible with the installed OS.
 
 ## The fetched-artifact model
 

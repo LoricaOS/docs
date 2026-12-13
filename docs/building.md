@@ -163,7 +163,7 @@ artifact:
   in `vendor/components/` and rewrites `components.list` for you. To add a
   *new* app to the default desktop image, add a `<herald-id> <version>` line
   (fingerprint filled in by the same relock step) — apps not on that list
-  remain installable on demand via herald.
+  require a compatible catalog for installation via herald.
 - **The kernel** — Aegis builds in the [`LoricaOS/Aegis`](https://github.com/LoricaOS/Aegis)
   repository and is released as `aegis.elf`. To build LoricaOS against a kernel
   you built yourself, place it at `vendor/aegis-<KERNEL_VERSION>.elf` (or bump
